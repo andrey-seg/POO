@@ -51,9 +51,11 @@ export class TicketService{
             }
 
             findTicketByID.pay();
-            return{ success: true, data: findTicketByID };
+            const saved = await this.__ticketRepository.save(findTicketByID);
+
+            return{ success: true, data: saved };
         }catch(error){
-            return{ success: true, error: (error as Error).message };
+            return{ success: false, error: (error as Error).message };
         }
     }
 
@@ -68,7 +70,13 @@ export class TicketService{
             }
 
             findTicketByID?.cancel();
-            return{ success: true, data: findTicketByID };
+            const event = findTicketByID.getEvent();
+            event.releseSeats(1);
+
+            await this.__EventRepository.save(event);
+            const saved = await this.__ticketRepository.save(findTicketByID);
+
+            return{ success: true, data: saved };
         }catch(error){
             return{ success: false, error: (error as Error).message };
         }
@@ -87,7 +95,7 @@ export class TicketService{
             findTicketByID.use();
             return{ success: true, data: findTicketByID };
         }catch(error){
-            return{ success: true, error: (error as Error).message };
+            return{ success: false, error: (error as Error).message };
         }
     }
 
