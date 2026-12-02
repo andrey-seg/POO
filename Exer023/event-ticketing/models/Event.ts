@@ -21,7 +21,7 @@ export class Event{
         this.__location = location;
         this.__date = date;
         this.__capacity = capacity;
-        this.__basePrice = basePrice
+        this.__basePrice = basePrice;
         this.__soldTickets = 0;
         this.__status = EventStatus.DRAFT;
         this.__createdAt = new Date().toISOString();
@@ -127,6 +127,10 @@ export class Event{
 
     getCapacity(): number{
         return this.__capacity;
+    }
+
+    getPrice(): number{
+        return this.__basePrice;
     }
 
     getSoldTickets(): number{

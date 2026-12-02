@@ -14,13 +14,13 @@ export class Ticket{
     private __status: TicketStatus;
     private __createdAt: string;
 
-    constructor(event: Event, custumer: Customer, type: TicketType, price: number){
+    constructor(event: Event, custumer: Customer, type: TicketType){
 
         this.__id = GenerateCustomId(this);
         this.__event = event;
         this.__custumer = custumer;
         this.__type = type;
-        this.__price = price;
+        this.__price = this.calculatePrice(event.getPrice(), type);
         this.__status = TicketStatus.RESERVED;
         this.__createdAt = new Date().toISOString();
     }
