@@ -1,10 +1,10 @@
 import { IApiResponse } from "../interfaces/IApiResponse";
 import { Customer } from "../models/Customer";
-import { CustumerRepository } from "../repositories/CustomerRepository";
+import { CustomerRepository } from "../repositories/CustomerRepository";
 
 export class CustumerService{
 
-    private constructor(private __custumerRepository: CustumerRepository){};
+    private constructor(private __custumerRepository: CustomerRepository){};
 
     async registerCustumer(name: string, email: string, IsStudent: boolean): Promise<IApiResponse<Customer>>{
 
