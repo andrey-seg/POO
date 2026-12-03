@@ -63,21 +63,16 @@ export class TicketRepository implements IRespository<Ticket>{
         })
     }
 
-    findByCustumer(custumerId: string): Promise<Ticket | null>{
+    findByCustomer(customerId: string): Promise<Ticket[]> {
 
         return new Promise((resolve) => {
-           
-            const findCustumerById = this.__ticketRepository.find((t) => t.getCustumer().getId() === custumerId);
 
-            if(!findCustumerById){
-                resolve(null);
-                return;
-            }
-
-            resolve(findCustumerById);
+            const tickets = this.__ticketRepository.filter((t) => t.getCustomer().getId() === customerId);
+            
+            resolve(tickets);
             return;
-        });
-    }
+    });
+}
 
     findByEvent(eventId: string): Promise<Ticket | null>{
 

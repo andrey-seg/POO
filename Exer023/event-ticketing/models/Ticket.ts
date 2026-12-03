@@ -77,7 +77,7 @@ export class Ticket{
         return this.__event;
     }
 
-    getCustumer(): Customer{
+    getCustomer(): Customer{
         return this.__custumer;
     }
 

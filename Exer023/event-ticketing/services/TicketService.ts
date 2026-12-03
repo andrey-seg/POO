@@ -9,7 +9,11 @@ import { Customer } from "../models/Customer";
 
 export class TicketService{
 
-    private constructor(private __ticketRepository: TicketRepository, private __custumerRepository: CustumerRepository, private __EventRepository: EventRepository){};
+    constructor(
+        private __ticketRepository: TicketRepository, 
+        private __custumerRepository: CustumerRepository, 
+        private __EventRepository: EventRepository
+    ){};
 
     async purchaseTicket(eventId: string, custumerId: string, type: TicketType): Promise<IApiResponse<Ticket>>{
 
@@ -89,27 +93,24 @@ export class TicketService{
             const findTicketByID = await this.__ticketRepository.findById(ticketID);
 
             if(!findTicketByID){
-                return { success: true, error: `Cannot find ticket id` };
+                return { success: false, error: `Cannot find ticket id` };
             }
 
             findTicketByID.use();
-            return{ success: true, data: findTicketByID };
+            const saved = await this.__ticketRepository.save(findTicketByID);
+            return{ success: true, data: saved };
         }catch(error){
             return{ success: false, error: (error as Error).message };
         }
     }
 
-    async getCustumer(custumerId: string): Promise<IApiResponse<Customer>>{
+    async getCustumerTickets(custumerId: string): Promise<IApiResponse<Ticket[]>>{
 
         try{
 
-            const findCustumerByID = await this.__custumerRepository.findById(custumerId);
+            const FindTicketByCustumer = await this.__ticketRepository.findByCustomer(custumerId);
 
-            if(!findCustumerByID){
-                return{ success: false, error: `Cannot find custumer by id` };
-            }
-
-            return{ success: true, data: findCustumerByID };
+            return{ success: true, data: FindTicketByCustumer };
         }catch(error){
             return{ success: false, error: (error as Error).message };
         }
