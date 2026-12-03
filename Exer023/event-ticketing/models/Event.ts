@@ -62,7 +62,7 @@ export class Event{
         return this.__capacity - this.__soldTickets;
     }
 
-    reservedSeats(quantity: number): true{
+    reserveSeats(quantity: number): true{
 
         if(this.__status !== EventStatus.PUBLISHED){
             throw new Error(`Event is not available for sales.`);
@@ -85,7 +85,7 @@ export class Event{
         return true;
     }
 
-    releseSeats(quantity: number): boolean{
+    releaseSeats(quantity: number): boolean{
 
         if(quantity <= 0){
             throw new Error(`Quantity must be greater than zero`);

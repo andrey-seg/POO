@@ -1,118 +1,106 @@
 import { IApiResponse } from "../interfaces/IApiResponse";
 import { TicketRepository } from "../repositories/TicketRepository";
-import { Ticket } from "../models/Ticket";
-import { EventStatus } from "../enums/EventStatus";
-import { TicketType } from "../enums/TicketType";
-import { CustumerRepository } from "../repositories/CustomerRepository";
 import { EventRepository } from "../repositories/EventRepository";
-import { Customer } from "../models/Customer";
+import { CustomerRepository } from "../repositories/CustomerRepository";
+import { Ticket } from "../models/Ticket";
+import { TicketType } from "../enums/TicketType";
 
-export class TicketService{
+export class TicketService {
 
     constructor(
-        private __ticketRepository: TicketRepository, 
-        private __custumerRepository: CustumerRepository, 
-        private __EventRepository: EventRepository
-    ){};
+        private __ticketRepository: TicketRepository,
+        private __eventRepository: EventRepository,
+        private __customerRepository: CustomerRepository
+    ) {}
 
-    async purchaseTicket(eventId: string, custumerId: string, type: TicketType): Promise<IApiResponse<Ticket>>{
+    async purchaseTicket(eventId: string, customerId: string, type: TicketType): Promise<IApiResponse<Ticket>> {
+        try {
+            const event = await this.__eventRepository.findById(eventId);
+            const customer = await this.__customerRepository.findById(customerId);
 
-        try{
-
-            const findEventByID = await this.__EventRepository.findById(eventId);
-            const findCustumerByID = await this.__custumerRepository.findById(custumerId);
-            
-            if(!findEventByID || !findCustumerByID){
-                return{ success: false , error: `Cannot find event or custumer` };
+            if (!event || !customer) {
+                return { success: false, error: "Cannot find event or customer." };
             }
 
-            if(type === TicketType.STUDENT && !findCustumerByID.getIsStudent()){
-                return{ success: false, error: `Only students can buy student tyckets.` };
+            if (type === TicketType.STUDENT && !customer.getIsStudent()) {
+                return { success: false, error: "Only students can buy student tickets." };
             }
 
-            findEventByID.reservedSeats(1);
+            event.reserveSeats(1);
 
-            const ticket = await new Ticket(findEventByID, findCustumerByID, type);
+            const ticket = new Ticket(event, customer, type);
 
-            await this.__EventRepository.save(findEventByID);
+            await this.__eventRepository.save(event);
+            const saved = await this.__ticketRepository.save(ticket);
 
-            const saved = await this.__ticketRepository.save(ticket)
-
-            return{ success: true, data: saved };
-        }catch(error){
-            return{ success: false, error: (error as Error).message };
+            return { success: true, data: saved };
+        } catch (error) {
+            return { success: false, error: (error as Error).message };
         }
     }
 
-    async payTicket(ticketID: string): Promise<IApiResponse<Ticket>>{
+    async payTicket(ticketId: string): Promise<IApiResponse<Ticket>> {
+        try {
+            const ticket = await this.__ticketRepository.findById(ticketId);
 
-        try{
-
-            const findTicketByID = await this.__ticketRepository.findById(ticketID);
-
-            if(!findTicketByID){
-                return { success: false, error: `Cannot find ticket` };
+            if (!ticket) {
+                return { success: false, error: "Cannot find ticket." };
             }
 
-            findTicketByID.pay();
-            const saved = await this.__ticketRepository.save(findTicketByID);
+            ticket.pay();
+            const saved = await this.__ticketRepository.save(ticket);
 
-            return{ success: true, data: saved };
-        }catch(error){
-            return{ success: false, error: (error as Error).message };
+            return { success: true, data: saved };
+        } catch (error) {
+            return { success: false, error: (error as Error).message };
         }
     }
 
-    async cancelTicket(ticketID: string): Promise<IApiResponse<Ticket>>{
+    async cancelTicket(ticketId: string): Promise<IApiResponse<Ticket>> {
+        try {
+            const ticket = await this.__ticketRepository.findById(ticketId);
 
-        try{
-
-            const findTicketByID = await this.__ticketRepository.findById(ticketID);
-
-            if(!findTicketByID){
-                return { success: false, error: `Cannot find ticket by id` };
+            if (!ticket) {
+                return { success: false, error: "Cannot find ticket." };
             }
 
-            findTicketByID?.cancel();
-            const event = findTicketByID.getEvent();
-            event.releseSeats(1);
+            ticket.cancel();                    // valida primeiro
+            const event = ticket.getEvent();
+            event.releaseSeats(1);              // só devolve a vaga se o cancel passou
 
-            await this.__EventRepository.save(event);
-            const saved = await this.__ticketRepository.save(findTicketByID);
+            await this.__eventRepository.save(event);
+            const saved = await this.__ticketRepository.save(ticket);
 
-            return{ success: true, data: saved };
-        }catch(error){
-            return{ success: false, error: (error as Error).message };
+            return { success: true, data: saved };
+        } catch (error) {
+            return { success: false, error: (error as Error).message };
         }
     }
 
-    async useTicket(ticketID: string): Promise<IApiResponse<Ticket>>{
+    async useTicket(ticketId: string): Promise<IApiResponse<Ticket>> {
+        try {
+            const ticket = await this.__ticketRepository.findById(ticketId);
 
-        try{
-
-            const findTicketByID = await this.__ticketRepository.findById(ticketID);
-
-            if(!findTicketByID){
-                return { success: false, error: `Cannot find ticket id` };
+            if (!ticket) {
+                return { success: false, error: "Cannot find ticket." };
             }
 
-            findTicketByID.use();
-            const saved = await this.__ticketRepository.save(findTicketByID);
-            return{ success: true, data: saved };
-        }catch(error){
-            return{ success: false, error: (error as Error).message };
+            ticket.use();
+            const saved = await this.__ticketRepository.save(ticket);
+
+            return { success: true, data: saved };
+        } catch (error) {
+            return { success: false, error: (error as Error).message };
         }
     }
 
-    async getCustumerTickets(custumerId: string): Promise<IApiResponse<Ticket[]>>{
+    async getCustomerTickets(customerId: string): Promise<IApiResponse<Ticket[]>> {
+        try {
+            const tickets = await this.__ticketRepository.findByCustomer(customerId);
 
-        try{
-
-            const FindTicketByCustumer = await this.__ticketRepository.findByCustomer(custumerId);
-
-            return{ success: true, data: FindTicketByCustumer };
-        }catch(error){
-            return{ success: false, error: (error as Error).message };
+            return { success: true, data: tickets };
+        } catch (error) {
+            return { success: false, error: (error as Error).message };
         }
     }
 }

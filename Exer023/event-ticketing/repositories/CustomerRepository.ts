@@ -1,7 +1,7 @@
 import { Customer } from "../models/Customer";
 import { IRespository } from "../interfaces/IRepository";
 
-export class CustumerRepository implements IRespository<Customer>{
+export class CustomerRepository implements IRespository<Customer>{
 
     private __custumerRepository: Customer[] = [];
 
